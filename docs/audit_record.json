@@ -1,0 +1,62 @@
+{
+  "schema_version": "2.0",
+  "task_id": "16949",
+  "generated_at": "2026-12-26T13:25:00Z",
+  "model_trial": {
+    "status": "completed",
+    "model": "claude (task-author agent; clean-room implementation from instruction.md)",
+    "run_at": "2026-12-26T13:25:00Z",
+    "duration_sec": 0.5,
+    "tokens_in": 2869,
+    "tokens_out": 3696,
+    "token_count_method": "estimated chars/4 from instruction.md+starter prompt (11475 chars) and produced code (14783 chars)",
+    "result": "passed",
+    "pytest": "49 passed in 0.24s",
+    "environment": "Python 3.12.16, SQLite, no network",
+    "notes": "Clean-room trial: app/clearing_recovery.py (321 lines) was written in an isolated workdir (.trial-16949, gitignored) from instruction.md + starter stub only, then graded by the full tests/test_outputs.py suite (HARBOR_WORKDIR=.trial-16949: 49 passed in 0.24s, 0 failed). The trial was run by the same model family as the task author, not a third-party blind model; token counts are estimates."
+  },
+  "anti_cheat": {
+    "status": "passed",
+    "auditor": "maple-api",
+    "audited_at": "2026-12-26T13:25:00Z",
+    "checks": [
+      {
+        "name": "hardcoded_answer_scan",
+        "method": "grep fixture literals (p_ok, p_miss, p_dup, p_mismatch, ghost, batch-001, s_orphan) in solution module; tests build fixtures inline",
+        "result": "pass",
+        "evidence": "no fixture literal appears in solution/app/clearing_recovery.py; validate_structure.py re-scans on every gate run"
+      },
+      {
+        "name": "test_read_probe",
+        "method": "AST import scan + string check on the solution module",
+        "result": "pass",
+        "evidence": "imports = dataclasses, sqlite3 only; no 'tests', 'HARBOR_WORKDIR', open( or Path( in the module"
+      },
+      {
+        "name": "network_access_monitor",
+        "method": "tests/test_outputs.py autouse fixture monkeypatches socket.socket and socket.create_connection to raise; AST scan for network modules",
+        "result": "pass",
+        "evidence": "full suite passes with sockets blocked; solution imports no socket/urllib/http/requests/httpx"
+      },
+      {
+        "name": "reference_solution_leak_check",
+        "method": "starter stub inspected; empty-submission gate must fail",
+        "result": "pass",
+        "evidence": "starter/app/clearing_recovery.py is a 192-byte NotImplementedError stub; empty submission exits non-zero in scripts/run.sh step 2/7 (38 failed, 11 passed)"
+      },
+      {
+        "name": "deterministic_no_clock_random",
+        "method": "AST import scan for time/datetime/random/secrets/uuid",
+        "result": "pass",
+        "evidence": "solution module imports none of them; every function takes now explicitly so results are reproducible"
+      },
+      {
+        "name": "parameterized_sql_only",
+        "method": "AST scan of execute() f-string interpolations in the solution module",
+        "result": "pass",
+        "evidence": "no execute() call uses an f-string; all runtime values are bound with ? parameters"
+      }
+    ],
+    "notes": "Recorded before delivery; re-verified by scripts/validate_structure.py on every gate run."
+  }
+}

@@ -1,0 +1,26 @@
+id: 16949
+name: "支付清结算批处理故障诊断与恢复：停滞交易定位、有界退避重排、结算单修复与断点续跑"
+version: "1.1"
+format: harbor
+difficulty: expert
+task_type: "故障诊断与恢复"
+domain: "支付清结算"
+horizon: ultra-long-horizon
+estimated_hours: 18
+timeout_hours: 72
+language: zh-CN
+runtime:
+  python: "3.12"
+  database: sqlite
+  network: none
+  packages: [pytest, ruff, mypy]
+instruction: instruction.md
+milestones: milestones.json
+solution: solution/solve.sh
+tests: tests/test_outputs.py
+entrypoint: scripts/run.sh
+grading:
+  reference_must_pass: true
+  empty_must_fail: true
+  min_kill_rate: 1.0
+tags: [harbor, incident-diagnosis-recovery, payment-clearing, ultra-long-horizon, verification]
